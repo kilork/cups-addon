@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.9.2] — 2026-12-02
+
+- **Fix: nothing printed at all** — Revert the `cupsFilter2` entries added in 1.9.1.
+  With both `*cupsFilter` and `*cupsFilter2` present, cupsd registers the
+  PostScript/PDF→raster conversion with a *printer-scoped* destination
+  (`printer/<queue>/application/vnd.cups-raster`), which is then reached by an
+  internal cost-0 copy filter instead of by `rastertoqpdl`. The result: every job
+  was sent to the printer as raw CUPS raster, SpliX never ran, `page_log` recorded
+  `total 0` and the printer stayed silent while CUPS reported the job as completed.
+  The PPD is back to the upstream SpliX form (`*cupsFilter` only); PDF/PostScript
+  conversion is provided by the cups-filters MIME conversions (`gstoraster`).
+- Printing verified from macOS (PostScript job) and via direct IPP PDF submission
+  (`page_log: total 1`, SpliX QPDL v3 page compressed and printed).
+
 ## [1.9.1] — 2026-07-03
 
 - **Fix AirPrint print failures** — Add `cupsFilter2` entries to Samsung PPD so macOS/iOS
